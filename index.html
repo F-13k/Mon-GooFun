@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GooFun</title>
+  <style>
+    :root {
+      --bg: #f7f8fc;
+      --panel: #ffffff;
+      --ink: #202124;
+      --soft: #5f6368;
+      --line: #dfe3eb;
+      --blue: #4285f4;
+      --red: #ea4335;
+      --yellow: #fbbc05;
+      --green: #34a853;
+      --shadow: 0 16px 50px rgba(32, 33, 36, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 14%, rgba(66, 133, 244, 0.12), transparent 26%),
+        radial-gradient(circle at 82% 12%, rgba(251, 188, 5, 0.18), transparent 24%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 58%, #eef4ff 100%);
+    }
+
+    header {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 18px;
+      min-height: 68px;
+      padding: 16px 28px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+
+    header a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .icon-button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 160ms ease, border 160ms ease, transform 160ms ease;
+    }
+
+    .icon-button:hover {
+      background: #edf2ff;
+      border-color: #d8e4ff;
+      transform: translateY(-1px);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+    }
+
+    .search-stage {
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: clamp(58px, 11vw, 118px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0;
+      margin: 0 0 26px;
+    }
+
+    .logo span:nth-child(1), .logo span:nth-child(4) { color: var(--blue); }
+    .logo span:nth-child(2), .logo span:nth-child(6) { color: var(--red); }
+    .logo span:nth-child(3) { color: var(--yellow); }
+    .logo span:nth-child(5) { color: var(--green); }
+
+    .search-box {
+      width: min(680px, 100%);
+      min-height: 58px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 48px 1fr 48px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 18px rgba(60, 64, 67, 0.08);
+      overflow: hidden;
+      transition: box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .search-box:focus-within {
+      border-color: #cad8f6;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      font-size: 17px;
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .search-box svg {
+      width: 22px;
+      height: 22px;
+      color: var(--soft);
+      justify-self: center;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .action {
+      border: 1px solid #eef0f4;
+      background: #f8fafd;
+      color: #303134;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .action:hover {
+      border-color: #d7dce5;
+      box-shadow: 0 4px 16px rgba(60, 64, 67, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .quick-card {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.86);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(60, 64, 67, 0.06);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #cdd8ee;
+    }
+
+    .quick-card strong {
+      display: block;
+      margin: 10px 0 6px;
+      font-size: 17px;
+    }
+
+    .quick-card p {
+      margin: 0;
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+    }
+
+    .results {
+      display: none;
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+    }
+
+    .results.active {
+      display: block;
+    }
+
+    .result-item {
+      max-width: 760px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+    }
+
+    .result-url {
+      color: #188038;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      color: #1a0dab;
+      font-size: 21px;
+      margin: 0 0 7px;
+      font-weight: 400;
+    }
+
+    .result-text {
+      margin: 0;
+      color: #4d5156;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .game-zone {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .game {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px rgba(60, 64, 67, 0.08);
+      padding: 18px;
+    }
+
+    .game-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .game h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .score {
+      font-size: 13px;
+      color: var(--soft);
+      white-space: nowrap;
+    }
+
+    .tile-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .tile {
+      aspect-ratio: 1;
+      border: 1px solid #dfe3eb;
+      border-radius: 8px;
+      background: #f8fafd;
+      display: grid;
+      place-items: center;
+      font-size: clamp(20px, 5vw, 34px);
+      font-weight: 800;
+      color: transparent;
+      cursor: pointer;
+      transition: transform 130ms ease, background 130ms ease, color 130ms ease;
+    }
+
+    .tile.revealed,
+    .tile.matched {
+      color: var(--ink);
+      background: #ffffff;
+      transform: rotateY(180deg);
+    }
+
+    .tile.matched {
+      border-color: rgba(52, 168, 83, 0.45);
+      background: rgba(52, 168, 83, 0.12);
+    }
+
+    .reaction-pad {
+      min-height: 240px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #edf2ff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .reaction-pad.ready {
+      background: rgba(251, 188, 5, 0.2);
+    }
+
+    .reaction-pad.go {
+      background: rgba(52, 168, 83, 0.22);
+      transform: scale(1.01);
+    }
+
+    .reaction-pad.too-soon {
+      background: rgba(234, 67, 53, 0.15);
+    }
+
+    .reaction-pad strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .mini-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .small-button {
+      min-height: 36px;
+      border: 1px solid #d8dce4;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #303134;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .arcade-bar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      border: 1px solid #d9e2f7;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(232,240,254,0.94));
+      padding: 16px 18px;
+      box-shadow: 0 10px 30px rgba(60, 64, 67, 0.08);
+    }
+
+    .arcade-bar strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .arcade-bar span {
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    .arcade-points {
+      min-width: 126px;
+      min-height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #202124;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .game.wide {
+      grid-column: 1 / -1;
+    }
+
+    .snake-wrap {
+      display: grid;
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1;
+      border: 1px solid #dfe3eb;
+      border-radius: 8px;
+      background: #111827;
+      display: block;
+    }
+
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .pad-grid button {
+      width: 48px;
+      height: 42px;
+      border: 1px solid #d8dce4;
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .target-arena {
+      position: relative;
+      height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(66,133,244,0.08) 1px, transparent 1px),
+        linear-gradient(rgba(66,133,244,0.08) 1px, transparent 1px),
+        #ffffff;
+      background-size: 28px 28px;
+    }
+
+    .target-dot {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--red);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234, 67, 53, 0.32);
+      transform: translate(-50%, -50%);
+    }
+
+    .tic-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tic-cell {
+      aspect-ratio: 1;
+      border: 1px solid #dfe3eb;
+      border-radius: 8px;
+      background: #f8fafd;
+      font-size: clamp(32px, 7vw, 56px);
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--blue);
+    }
+
+    .tic-cell.o {
+      color: var(--red);
+    }
+
+    .quiz-box,
+    .typing-box {
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 16px;
+    }
+
+    .quiz-question,
+    .typing-text {
+      margin: 0 0 14px;
+      line-height: 1.5;
+      color: #303134;
+      font-weight: 700;
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer-grid button {
+      min-height: 42px;
+      border: 1px solid #d8dce4;
+      border-radius: 8px;
+      background: #f8fafd;
+      cursor: pointer;
+      text-align: left;
+      padding: 0 12px;
+    }
+
+    .typing-box textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border: 1px solid #d8dce4;
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      outline: 0;
+    }
+
+    .typing-box textarea:focus {
+      border-color: #adc7ff;
+      box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.12);
+    }
+
+    .battle-layout,
+    .lane-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 2fr) minmax(240px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .battle-canvas,
+    .lane-canvas {
+      max-width: none;
+      min-height: 360px;
+      background: #172033;
+    }
+
+    .battle-canvas {
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 18px 40px rgba(23, 32, 51, 0.22);
+    }
+
+    .battle-help,
+    .lane-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px;
+    }
+
+    .battle-help p,
+    .lane-panel p {
+      margin: 0 0 12px;
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-pill {
+      border: 1px solid #e0e5ef;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafd;
+      font-size: 13px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+
+    .card-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card-row button {
+      min-height: 54px;
+      border: 1px solid #d8dce4;
+      border-radius: 8px;
+      background: #f8fafd;
+      cursor: pointer;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+
+    .card-row button span {
+      display: block;
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    footer {
+      margin-top: 42px;
+      color: var(--soft);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      header {
+        padding: 14px 16px;
+      }
+
+      .search-stage {
+        min-height: 320px;
+      }
+
+      .quick-grid,
+      .game-zone {
+        grid-template-columns: 1fr;
+      }
+
+      .arcade-bar,
+      .snake-wrap,
+      .battle-layout,
+      .lane-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .game.wide {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#games">Jeux</a>
+    <a href="#results">Découvertes</a>
+    <button class="icon-button" type="button" aria-label="Changer le style" title="Changer le style" id="themeButton">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="search-stage" aria-label="Recherche">
+      <div>
+        <h1 class="logo" aria-label="GooFun">
+          <span>G</span><span>o</span><span>o</span><span>F</span><span>u</span><span>n</span>
+        </h1>
+
+        <form class="search-box" id="searchForm">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Cherche un jeu, une idée, une surprise..." autocomplete="off" />
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 1 0 6 0V6a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M19 10v1a7 7 0 0 1-14 0v-1m7 8v3m-4 0h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </form>
+
+        <div class="actions">
+          <button class="action" id="searchButton" type="button">Recherche GooFun</button>
+          <button class="action" id="luckyButton" type="button">J’ai de la chance</button>
+          <button class="action" id="gamesButton" type="button">Lancer les jeux</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-grid" aria-label="Raccourcis">
+      <button class="quick-card" data-query="mini jeux">
+        <span class="badge" style="background: var(--blue)">G</span>
+        <strong>Mini-jeux</strong>
+        <p>Mémoire, réflexes et petits défis rapides.</p>
+      </button>
+      <button class="quick-card" data-query="surprise">
+        <span class="badge" style="background: var(--red)">!</span>
+        <strong>Surprise</strong>
+        <p>Une recherche drôle avec des résultats inventés.</p>
+      </button>
+      <button class="quick-card" data-query="musique">
+        <span class="badge" style="background: var(--yellow); color: #202124">♪</span>
+        <strong>Ambiance</strong>
+        <p>Un mode visuel plus coloré pour explorer.</p>
+      </button>
+      <button class="quick-card" data-query="score">
+        <span class="badge" style="background: var(--green)">#</span>
+        <strong>Score</strong>
+        <p>Essaie de battre ton meilleur temps.</p>
+      </button>
+    </section>
+
+    <section class="results" id="results" aria-live="polite">
+      <article class="result-item">
+        <div class="result-url">goofun.local/search</div>
+        <h2 class="result-title" id="mainResultTitle">Résultats GooFun</h2>
+        <p class="result-text" id="mainResultText">Tape une recherche pour générer des résultats stylés.</p>
+      </article>
+      <article class="result-item">
+        <div class="result-url">goofun.local/games/memory</div>
+        <h2 class="result-title">Memory Flash</h2>
+        <p class="result-text">Retourne les cartes deux par deux et trouve toutes les paires le plus vite possible.</p>
+      </article>
+      <article class="result-item">
+        <div class="result-url">goofun.local/games/reaction</div>
+        <h2 class="result-title">Reflex Click</h2>
+        <p class="result-text">Attends que la zone passe au vert, puis clique aussi vite que possible.</p>
+      </article>
+    </section>
+
+    <section class="game-zone" id="games" aria-label="Jeux">
+      <div class="arcade-bar">
+        <div>
+          <strong>Arcade GooFun</strong>
+          <span>Gagne des points dans les mini-jeux, relance, teste, clique, tape et bats tes records.</span>
+        </div>
+        <div class="arcade-points" id="arcadePoints">0 pts</div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Memory Flash</h2>
+          <span class="score" id="memoryScore">Coups : 0</span>
+        </div>
+        <div class="tile-board" id="memoryBoard"></div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="resetMemory" type="button">Rejouer</button>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Reflex Click</h2>
+          <span class="score" id="reactionBest">Meilleur : --</span>
+        </div>
+        <div class="reaction-pad" id="reactionPad">
+          <div>
+            <strong>Prêt ?</strong>
+            <span>Clique ici pour commencer.</span>
+          </div>
+        </div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="resetReaction" type="button">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="game wide">
+        <div class="game-head">
+          <h2>Snake Pixel</h2>
+          <span class="score" id="snakeScore">Score : 0</span>
+        </div>
+        <div class="snake-wrap">
+          <canvas id="snakeCanvas" width="360" height="360" aria-label="Jeu Snake"></canvas>
+          <div>
+            <p class="result-text">Mange les carrés jaunes, évite les murs et ton propre corps. Tu peux jouer au clavier ou avec les boutons.</p>
+            <div class="mini-toolbar">
+              <button class="small-button" id="startSnake" type="button">Démarrer</button>
+              <button class="small-button" id="resetSnake" type="button">Rejouer</button>
+            </div>
+            <div class="pad-grid" aria-label="Contrôles Snake">
+              <span></span><button type="button" data-dir="up">↑</button><span></span>
+              <button type="button" data-dir="left">←</button><button type="button" data-dir="down">↓</button><button type="button" data-dir="right">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Cible Rapide</h2>
+          <span class="score" id="targetScore">0 / 20s</span>
+        </div>
+        <div class="target-arena" id="targetArena">
+          <button class="target-dot" id="targetDot" type="button">+1</button>
+        </div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="startTarget" type="button">Lancer</button>
+          <button class="small-button" id="resetTarget" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Morpion</h2>
+          <span class="score" id="ticStatus">À toi de jouer</span>
+        </div>
+        <div class="tic-board" id="ticBoard"></div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="resetTic" type="button">Nouvelle partie</button>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Quiz Express</h2>
+          <span class="score" id="quizScore">0 bonne réponse</span>
+        </div>
+        <div class="quiz-box">
+          <p class="quiz-question" id="quizQuestion">Question</p>
+          <div class="answer-grid" id="quizAnswers"></div>
+        </div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="nextQuiz" type="button">Question suivante</button>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-head">
+          <h2>Speed Type</h2>
+          <span class="score" id="typingScore">0 mot/min</span>
+        </div>
+        <div class="typing-box">
+          <p class="typing-text" id="typingText">Le web devient plus fun quand chaque clic fait quelque chose.</p>
+          <textarea id="typingInput" placeholder="Recopie la phrase ici pour lancer le chrono"></textarea>
+        </div>
+        <div class="mini-toolbar">
+          <button class="small-button" id="resetTyping" type="button">Nouvelle phrase</button>
+        </div>
+      </div>
+
+      <div class="game wide">
+        <div class="game-head">
+          <h2>Arena Bots</h2>
+          <span class="score" id="arenaStatus">Prêt</span>
+        </div>
+        <div class="battle-layout">
+          <canvas class="battle-canvas" id="arenaCanvas" width="840" height="500" aria-label="Arena Bots"></canvas>
+          <div class="battle-help">
+            <div class="stat-grid">
+              <div class="stat-pill">Vie<strong id="arenaHp">100</strong></div>
+              <div class="stat-pill">Vague<strong id="arenaWave">1</strong></div>
+              <div class="stat-pill">Munitions<strong id="arenaAmmo">12</strong></div>
+              <div class="stat-pill">Bots KO<strong id="arenaKos">0</strong></div>
+            </div>
+            <p>ZQSD/WASD pour bouger, clic pour tirer, R pour recharger, Espace pour dash. Survis aux vagues, prends les soins et évite les tirs rouges.</p>
+            <div class="mini-toolbar">
+              <button class="small-button" id="startArena" type="button">Démarrer</button>
+              <button class="small-button" id="resetArena" type="button">Rejouer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game wide">
+        <div class="game-head">
+          <h2>Castle Cards</h2>
+          <span class="score" id="laneStatus">Duel prêt</span>
+        </div>
+        <div class="lane-layout">
+          <canvas class="lane-canvas" id="laneCanvas" width="720" height="380" aria-label="Castle Cards"></canvas>
+          <div class="lane-panel">
+            <div class="stat-grid">
+              <div class="stat-pill">Énergie<strong id="laneEnergy">5</strong></div>
+              <div class="stat-pill">Tour ennemie<strong id="enemyTower">100</strong></div>
+            </div>
+            <p>Choisis une carte puis un couloir. L'IA pose ses propres unités et défend sa tour.</p>
+            <div class="card-row">
+              <button type="button" data-card="guard">Garde <span>2 énergie · solide au contact</span></button>
+              <button type="button" data-card="ranger">Ranger <span>3 énergie · tire à distance</span></button>
+              <button type="button" data-card="tank">Tank <span>5 énergie · lent mais puissant</span></button>
+            </div>
+            <div class="mini-toolbar">
+              <button class="small-button" id="startLane" type="button">Démarrer</button>
+              <button class="small-button" id="resetLane" type="button">Rejouer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>GooFun est une page HTML locale inspirée d’un moteur de recherche, avec des mini-jeux intégrés.</footer>
+  </main>
+
+  <script>
+    const searchForm = document.querySelector("#searchForm");
+    const searchInput = document.querySelector("#searchInput");
+    const results = document.querySelector("#results");
+    const mainResultTitle = document.querySelector("#mainResultTitle");
+    const mainResultText = document.querySelector("#mainResultText");
+    const luckyButton = document.querySelector("#luckyButton");
+    const gamesButton = document.querySelector("#gamesButton");
+    const searchButton = document.querySelector("#searchButton");
+    const themeButton = document.querySelector("#themeButton");
+    const quickCards = document.querySelectorAll(".quick-card");
+
+    const funLines = [
+      "On a trouvé un raccourci vers une bonne idée.",
+      "Résultat ultra sérieux, mais avec un petit sourire caché.",
+      "Ta recherche vient de débloquer un mini-jeu.",
+      "Analyse terminée : c'est probablement cool.",
+      "GooFun recommande de tester tes réflexes maintenant."
+    ];
+
+    function showResults(query) {
+      const cleanQuery = query.trim() || "quelque chose de cool";
+      const line = funLines[Math.floor(Math.random() * funLines.length)];
+      mainResultTitle.textContent = `Résultats pour "${cleanQuery}"`;
+      mainResultText.textContent = `${line} Tu peux aussi descendre vers les jeux et essayer de battre ton score.`;
+      results.classList.add("active");
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      showResults(searchInput.value);
+    });
+
+    searchButton.addEventListener("click", () => showResults(searchInput.value));
+
+    luckyButton.addEventListener("click", () => {
+      const ideas = ["arcade", "quiz", "reflexe", "pixel", "score secret", "mode chill"];
+      searchInput.value = ideas[Math.floor(Math.random() * ideas.length)];
+      showResults(searchInput.value);
+    });
+
+    gamesButton.addEventListener("click", () => {
+      document.querySelector("#games").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    quickCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        searchInput.value = card.dataset.query;
+        showResults(card.dataset.query);
+      });
+    });
+
+    themeButton.addEventListener("click", () => {
+      document.body.classList.toggle("party");
+      if (document.body.classList.contains("party")) {
+        document.body.style.background = "linear-gradient(135deg, #fff7da 0%, #e8f0fe 34%, #fce8e6 68%, #e6f4ea 100%)";
+      } else {
+        document.body.style.background = "";
+      }
+    });
+
+    const memoryBoard = document.querySelector("#memoryBoard");
+    const memoryScore = document.querySelector("#memoryScore");
+    const resetMemory = document.querySelector("#resetMemory");
+    let firstTile = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matched = 0;
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function startMemory() {
+      const symbols = ["G", "o", "F", "u", "n", "?", "*", "#"];
+      const deck = shuffle([...symbols, ...symbols]);
+      memoryBoard.innerHTML = "";
+      moves = 0;
+      matched = 0;
+      firstTile = null;
+      lockBoard = false;
+      memoryScore.textContent = "Coups : 0";
+
+      deck.forEach((symbol) => {
+        const tile = document.createElement("button");
+        tile.className = "tile";
+        tile.type = "button";
+        tile.textContent = symbol;
+        tile.dataset.symbol = symbol;
+        tile.setAttribute("aria-label", "Carte cachée");
+        tile.addEventListener("click", () => revealTile(tile));
+        memoryBoard.appendChild(tile);
+      });
+    }
+
+    function revealTile(tile) {
+      if (lockBoard || tile.classList.contains("revealed") || tile.classList.contains("matched")) return;
+
+      tile.classList.add("revealed");
+      tile.setAttribute("aria-label", `Carte ${tile.dataset.symbol}`);
+
+      if (!firstTile) {
+        firstTile = tile;
+        return;
+      }
+
+      moves += 1;
+      memoryScore.textContent = `Coups : ${moves}`;
+
+      if (firstTile.dataset.symbol === tile.dataset.symbol) {
+        firstTile.classList.add("matched");
+        tile.classList.add("matched");
+        firstTile = null;
+        matched += 2;
+        if (matched === 16) {
+          memoryScore.textContent = `Gagné en ${moves} coups`;
+        }
+        return;
+      }
+
+      lockBoard = true;
+      setTimeout(() => {
+        firstTile.classList.remove("revealed");
+        tile.classList.remove("revealed");
+        firstTile = null;
+        lockBoard = false;
+      }, 700);
+    }
+
+    resetMemory.addEventListener("click", startMemory);
+    startMemory();
+
+    const reactionPad = document.querySelector("#reactionPad");
+    const reactionBest = document.querySelector("#reactionBest");
+    const resetReaction = document.querySelector("#resetReaction");
+    let reactionState = "idle";
+    let reactionStart = 0;
+    let reactionTimer = null;
+    let bestTime = null;
+
+    function setReactionContent(title, text, className = "") {
+      reactionPad.className = `reaction-pad ${className}`;
+      reactionPad.innerHTML = `<div><strong>${title}</strong><span>${text}</span></div>`;
+    }
+
+    function startReaction() {
+      reactionState = "waiting";
+      setReactionContent("Attends...", "Clique seulement quand ça devient vert.", "ready");
+      clearTimeout(reactionTimer);
+      reactionTimer = setTimeout(() => {
+        reactionState = "go";
+        reactionStart = performance.now();
+        setReactionContent("Clique !", "Maintenant, vite.", "go");
+      }, 900 + Math.random() * 2200);
+    }
+
+    reactionPad.addEventListener("click", () => {
+      if (reactionState === "idle") {
+        startReaction();
+        return;
+      }
+
+      if (reactionState === "waiting") {
+        clearTimeout(reactionTimer);
+        reactionState = "idle";
+        setReactionContent("Trop tôt", "Recommence quand tu es prêt.", "too-soon");
+        return;
+      }
+
+      if (reactionState === "go") {
+        const time = Math.round(performance.now() - reactionStart);
+        bestTime = bestTime === null ? time : Math.min(bestTime, time);
+        reactionBest.textContent = `Meilleur : ${bestTime} ms`;
+        reactionState = "idle";
+        setReactionContent(`${time} ms`, "Clique pour relancer.", "");
+      }
+    });
+
+    resetReaction.addEventListener("click", () => {
+      clearTimeout(reactionTimer);
+      bestTime = null;
+      reactionState = "idle";
+      reactionBest.textContent = "Meilleur : --";
+      setReactionContent("Prêt ?", "Clique ici pour commencer.", "");
+    });
+
+    const arcadePoints = document.querySelector("#arcadePoints");
+    let points = 0;
+
+    function addPoints(amount) {
+      points += amount;
+      arcadePoints.textContent = `${points} pts`;
+      arcadePoints.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }],
+        { duration: 260 }
+      );
+    }
+
+    const snakeCanvas = document.querySelector("#snakeCanvas");
+    const snakeCtx = snakeCanvas.getContext("2d");
+    const snakeScore = document.querySelector("#snakeScore");
+    const startSnake = document.querySelector("#startSnake");
+    const resetSnake = document.querySelector("#resetSnake");
+    const snakeButtons = document.querySelectorAll("[data-dir]");
+    const gridSize = 18;
+    const tileSize = snakeCanvas.width / gridSize;
+    let snake = [];
+    let food = {};
+    let direction = { x: 1, y: 0 };
+    let nextDirection = { x: 1, y: 0 };
+    let snakeTimer = null;
+    let snakePoints = 0;
+    let snakeRunning = false;
+
+    function resetSnakeGame() {
+      snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+      direction = { x: 1, y: 0 };
+      nextDirection = { x: 1, y: 0 };
+      snakePoints = 0;
+      snakeRunning = false;
+      clearInterval(snakeTimer);
+      placeFood();
+      drawSnake();
+      snakeScore.textContent = "Score : 0";
+    }
+
+    function placeFood() {
+      food = {
+        x: Math.floor(Math.random() * gridSize),
+        y: Math.floor(Math.random() * gridSize)
+      };
+
+      if (snake.some((part) => part.x === food.x && part.y === food.y)) {
+        placeFood();
+      }
+    }
+
+    function drawSnake() {
+      snakeCtx.fillStyle = "#111827";
+      snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+      snakeCtx.strokeStyle = "rgba(255,255,255,0.08)";
+      for (let i = 0; i <= gridSize; i += 1) {
+        snakeCtx.beginPath();
+        snakeCtx.moveTo(i * tileSize, 0);
+        snakeCtx.lineTo(i * tileSize, snakeCanvas.height);
+        snakeCtx.moveTo(0, i * tileSize);
+        snakeCtx.lineTo(snakeCanvas.width, i * tileSize);
+        snakeCtx.stroke();
+      }
+      snakeCtx.fillStyle = "#fbbc05";
+      snakeCtx.fillRect(food.x * tileSize + 3, food.y * tileSize + 3, tileSize - 6, tileSize - 6);
+      snake.forEach((part, index) => {
+        snakeCtx.fillStyle = index === 0 ? "#34a853" : "#8fd3a1";
+        snakeCtx.fillRect(part.x * tileSize + 2, part.y * tileSize + 2, tileSize - 4, tileSize - 4);
+      });
+    }
+
+    function snakeStep() {
+      direction = nextDirection;
+      const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+      const hitWall = head.x < 0 || head.y < 0 || head.x >= gridSize || head.y >= gridSize;
+      const hitSelf = snake.some((part) => part.x === head.x && part.y === head.y);
+
+      if (hitWall || hitSelf) {
+        clearInterval(snakeTimer);
+        snakeRunning = false;
+        snakeScore.textContent = `Perdu : ${snakePoints}`;
+        return;
+      }
+
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        snakePoints += 1;
+        snakeScore.textContent = `Score : ${snakePoints}`;
+        addPoints(5);
+        placeFood();
+      } else {
+        snake.pop();
+      }
+      drawSnake();
+    }
+
+    function startSnakeGame() {
+      if (snakeRunning) return;
+      snakeRunning = true;
+      snakeTimer = setInterval(snakeStep, 135);
+    }
+
+    function changeSnakeDirection(name) {
+      const dirs = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const wanted = dirs[name];
+      if (!wanted) return;
+      if (wanted.x + direction.x === 0 && wanted.y + direction.y === 0) return;
+      nextDirection = wanted;
+    }
+
+    startSnake.addEventListener("click", startSnakeGame);
+    resetSnake.addEventListener("click", resetSnakeGame);
+    snakeButtons.forEach((button) => button.addEventListener("click", () => changeSnakeDirection(button.dataset.dir)));
+    document.addEventListener("keydown", (event) => {
+      const keys = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+      if (keys[event.key]) {
+        event.preventDefault();
+        changeSnakeDirection(keys[event.key]);
+        startSnakeGame();
+      }
+    });
+    resetSnakeGame();
+
+    const targetArena = document.querySelector("#targetArena");
+    const targetDot = document.querySelector("#targetDot");
+    const targetScore = document.querySelector("#targetScore");
+    const startTarget = document.querySelector("#startTarget");
+    const resetTarget = document.querySelector("#resetTarget");
+    let targetHits = 0;
+    let targetTime = 20;
+    let targetTimer = null;
+    let targetActive = false;
+
+    function moveTarget() {
+      const rect = targetArena.getBoundingClientRect();
+      const x = 34 + Math.random() * Math.max(1, rect.width - 68);
+      const y = 34 + Math.random() * Math.max(1, rect.height - 68);
+      targetDot.style.left = `${x}px`;
+      targetDot.style.top = `${y}px`;
+    }
+
+    function updateTargetLabel() {
+      targetScore.textContent = `${targetHits} / ${targetTime}s`;
+    }
+
+    function startTargetGame() {
+      if (targetActive) return;
+      targetActive = true;
+      targetHits = 0;
+      targetTime = 20;
+      updateTargetLabel();
+      moveTarget();
+      targetTimer = setInterval(() => {
+        targetTime -= 1;
+        updateTargetLabel();
+        if (targetTime <= 0) {
+          clearInterval(targetTimer);
+          targetActive = false;
+          targetScore.textContent = `Score : ${targetHits}`;
+          addPoints(targetHits * 2);
+        }
+      }, 1000);
+    }
+
+    targetDot.addEventListener("click", () => {
+      if (!targetActive) return;
+      targetHits += 1;
+      updateTargetLabel();
+      moveTarget();
+    });
+
+    resetTarget.addEventListener("click", () => {
+      clearInterval(targetTimer);
+      targetActive = false;
+      targetHits = 0;
+      targetTime = 20;
+      updateTargetLabel();
+      moveTarget();
+    });
+    startTarget.addEventListener("click", startTargetGame);
+    moveTarget();
+
+    const ticBoard = document.querySelector("#ticBoard");
+    const ticStatus = document.querySelector("#ticStatus");
+    const resetTic = document.querySelector("#resetTic");
+    let ticCells = Array(9).fill("");
+    let ticTurn = "X";
+    let ticOver = false;
+    const ticWins = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function winner(board) {
+      for (const line of ticWins) {
+        const [a, b, c] = line;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      if (board.every(Boolean)) return "draw";
+      return "";
+    }
+
+    function renderTic() {
+      ticBoard.innerHTML = "";
+      ticCells.forEach((value, index) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `tic-cell ${value === "O" ? "o" : ""}`;
+        cell.textContent = value;
+        cell.setAttribute("aria-label", value ? `Case ${value}` : "Case vide");
+        cell.addEventListener("click", () => playTic(index));
+        ticBoard.appendChild(cell);
+      });
+    }
+
+    function playTic(index) {
+      if (ticCells[index] || ticOver) return;
+      ticCells[index] = ticTurn;
+      const result = winner(ticCells);
+      if (result) {
+        ticOver = true;
+        ticStatus.textContent = result === "draw" ? "Égalité" : `${result} gagne`;
+        if (result !== "draw") addPoints(12);
+      } else {
+        ticTurn = ticTurn === "X" ? "O" : "X";
+        ticStatus.textContent = `Tour : ${ticTurn}`;
+      }
+      renderTic();
+    }
+
+    function resetTicGame() {
+      ticCells = Array(9).fill("");
+      ticTurn = "X";
+      ticOver = false;
+      ticStatus.textContent = "À toi de jouer";
+      renderTic();
+    }
+
+    resetTic.addEventListener("click", resetTicGame);
+    resetTicGame();
+
+    const quizQuestion = document.querySelector("#quizQuestion");
+    const quizAnswers = document.querySelector("#quizAnswers");
+    const quizScore = document.querySelector("#quizScore");
+    const nextQuiz = document.querySelector("#nextQuiz");
+    const quizData = [
+      { q: "Quelle couleur est dans le logo Google ?", a: ["Bleu", "Violet", "Marron"], ok: "Bleu" },
+      { q: "Dans Snake, que faut-il éviter ?", a: ["Les murs", "Les points", "Le score"], ok: "Les murs" },
+      { q: "Combien de cases dans un morpion ?", a: ["9", "12", "16"], ok: "9" },
+      { q: "Quel jeu teste ta vitesse de clic ?", a: ["Cible Rapide", "Speed Type", "Morpion"], ok: "Cible Rapide" },
+      { q: "Le meilleur bouton ici ?", a: ["J'ai de la chance", "Fermer", "Supprimer"], ok: "J'ai de la chance" }
+    ];
+    let quizIndex = 0;
+    let quizGood = 0;
+    let quizLocked = false;
+
+    function loadQuiz() {
+      quizLocked = false;
+      const item = quizData[quizIndex % quizData.length];
+      quizQuestion.textContent = item.q;
+      quizAnswers.innerHTML = "";
+      shuffle(item.a).forEach((answer) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = answer;
+        button.addEventListener("click", () => {
+          if (quizLocked) return;
+          quizLocked = true;
+          if (answer === item.ok) {
+            quizGood += 1;
+            quizScore.textContent = `${quizGood} bonne réponse${quizGood > 1 ? "s" : ""}`;
+            button.style.borderColor = "rgba(52,168,83,0.65)";
+            button.style.background = "rgba(52,168,83,0.12)";
+            addPoints(8);
+          } else {
+            button.style.borderColor = "rgba(234,67,53,0.65)";
+            button.style.background = "rgba(234,67,53,0.12)";
+          }
+        });
+        quizAnswers.appendChild(button);
+      });
+    }
+
+    nextQuiz.addEventListener("click", () => {
+      quizIndex += 1;
+      loadQuiz();
+    });
+    loadQuiz();
+
+    const typingText = document.querySelector("#typingText");
+    const typingInput = document.querySelector("#typingInput");
+    const typingScore = document.querySelector("#typingScore");
+    const resetTyping = document.querySelector("#resetTyping");
+    const typingPhrases = [
+      "Le web devient plus fun quand chaque clic fait quelque chose.",
+      "GooFun transforme une recherche en petite arcade locale.",
+      "Je tape vite, je reste précis, et je gagne des points.",
+      "Un bon site doit bouger, répondre et donner envie de jouer."
+    ];
+    let typingStarted = 0;
+    let typingDone = false;
+
+    function newTypingPhrase() {
+      typingText.textContent = typingPhrases[Math.floor(Math.random() * typingPhrases.length)];
+      typingInput.value = "";
+      typingStarted = 0;
+      typingDone = false;
+      typingScore.textContent = "0 mot/min";
+    }
+
+    typingInput.addEventListener("input", () => {
+      if (!typingStarted) typingStarted = performance.now();
+      const wanted = typingText.textContent;
+      const typed = typingInput.value;
+      const correctChars = [...typed].filter((char, index) => char === wanted[index]).length;
+      const accuracy = Math.round((correctChars / Math.max(typed.length, 1)) * 100);
+      const minutes = Math.max((performance.now() - typingStarted) / 60000, 0.01);
+      const words = typed.trim().split(/\s+/).filter(Boolean).length;
+      const wpm = Math.round(words / minutes);
+      typingScore.textContent = `${wpm} mot/min · ${accuracy}%`;
+
+      if (!typingDone && typed === wanted) {
+        typingDone = true;
+        typingScore.textContent = `${wpm} mot/min · parfait`;
+        addPoints(Math.max(10, Math.min(50, wpm)));
+      }
+    });
+
+    resetTyping.addEventListener("click", newTypingPhrase);
+    newTypingPhrase();
+
+    const arenaCanvas = document.querySelector("#arenaCanvas");
+    const arenaCtx = arenaCanvas.getContext("2d");
+    const arenaStatus = document.querySelector("#arenaStatus");
+    const arenaHp = document.querySelector("#arenaHp");
+    const arenaWaveLabel = document.querySelector("#arenaWave");
+    const arenaAmmo = document.querySelector("#arenaAmmo");
+    const arenaKos = document.querySelector("#arenaKos");
+    const startArena = document.querySelector("#startArena");
+    const resetArena = document.querySelector("#resetArena");
+    const arenaKeys = {};
+    const arenaMouse = { x: 540, y: 250 };
+    const arenaObstacles = [
+      { x: 168, y: 112, w: 110, h: 34 },
+      { x: 392, y: 74, w: 44, h: 118 },
+      { x: 612, y: 128, w: 118, h: 38 },
+      { x: 126, y: 324, w: 146, h: 42 },
+      { x: 454, y: 342, w: 52, h: 112 },
+      { x: 628, y: 304, w: 128, h: 38 }
+    ];
+    const botTypes = {
+      scout: { hp: 34, speed: 142, radius: 14, damage: 7, color: "#ffcc4d", range: 210, cooldown: 1.05 },
+      brute: { hp: 86, speed: 78, radius: 20, damage: 13, color: "#ff6b6b", range: 70, cooldown: 0.85 },
+      ranger: { hp: 46, speed: 96, radius: 15, damage: 9, color: "#c084fc", range: 340, cooldown: 1.35 }
+    };
+    let arenaPlayer;
+    let arenaBots = [];
+    let arenaShots = [];
+    let arenaParticles = [];
+    let arenaPickups = [];
+    let arenaRunning = false;
+    let arenaFrame = null;
+    let arenaLast = 0;
+    let arenaKills = 0;
+    let arenaWave = 1;
+
+    function resetArenaGame() {
+      cancelAnimationFrame(arenaFrame);
+      arenaPlayer = { x: 92, y: 250, hp: 100, maxHp: 100, radius: 16, ammo: 12, maxAmmo: 12, reload: 0, cooldown: 0, dash: 0, invuln: 0, angle: 0 };
+      arenaBots = [];
+      arenaShots = [];
+      arenaParticles = [];
+      arenaPickups = [];
+      arenaKills = 0;
+      arenaWave = 1;
+      arenaRunning = false;
+      arenaLast = performance.now();
+      arenaStatus.textContent = "Mission prête";
+      arenaHp.textContent = "100";
+      arenaWaveLabel.textContent = "1";
+      arenaAmmo.textContent = "12";
+      arenaKos.textContent = "0";
+      spawnArenaWave();
+      drawArena();
+    }
+
+    function spawnArenaWave() {
+      arenaBots = [];
+      const choices = arenaWave < 2 ? ["scout", "scout", "ranger"] : ["scout", "ranger", "brute", "scout"];
+      for (let i = 0; i < 4 + arenaWave * 2; i += 1) {
+        const type = choices[Math.floor(Math.random() * choices.length)];
+        const data = botTypes[type];
+        arenaBots.push({
+          type,
+          x: 560 + Math.random() * 230,
+          y: 60 + Math.random() * 380,
+          hp: data.hp + arenaWave * 6,
+          maxHp: data.hp + arenaWave * 6,
+          cooldown: Math.random(),
+          strafe: Math.random() > 0.5 ? 1 : -1,
+          hit: 0
+        });
+      }
+      arenaWaveLabel.textContent = `${arenaWave}`;
+    }
+
+    function fireArenaShot(from, toX, toY, team, damage = 18, speed = 560) {
+      const angle = Math.atan2(toY - from.y, toX - from.x);
+      arenaShots.push({
+        x: from.x,
+        y: from.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        team,
+        damage,
+        radius: team === "player" ? 4 : 5,
+        life: 1.1
+      });
+    }
+
+    function burst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 40 + Math.random() * 160;
+        arenaParticles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 0.3 + Math.random() * 0.3, maxLife: 0.6, color });
+      }
+    }
+
+    function circleRectHit(x, y, r, rect) {
+      const cx = Math.max(rect.x, Math.min(x, rect.x + rect.w));
+      const cy = Math.max(rect.y, Math.min(y, rect.y + rect.h));
+      return Math.hypot(x - cx, y - cy) < r;
+    }
+
+    function keepArenaUnit(unit) {
+      unit.x = Math.max(unit.radius, Math.min(arenaCanvas.width - unit.radius, unit.x));
+      unit.y = Math.max(unit.radius, Math.min(arenaCanvas.height - unit.radius, unit.y));
+      arenaObstacles.forEach((rect) => {
+        if (!circleRectHit(unit.x, unit.y, unit.radius, rect)) return;
+        const left = Math.abs(unit.x - rect.x);
+        const right = Math.abs(unit.x - (rect.x + rect.w));
+        const top = Math.abs(unit.y - rect.y);
+        const bottom = Math.abs(unit.y - (rect.y + rect.h));
+        const min = Math.min(left, right, top, bottom);
+        if (min === left) unit.x = rect.x - unit.radius;
+        else if (min === right) unit.x = rect.x + rect.w + unit.radius;
+        else if (min === top) unit.y = rect.y - unit.radius;
+        else unit.y = rect.y + rect.h + unit.radius;
+      });
+    }
+
+    function drawHealthBar(x, y, width, pct, color) {
+      arenaCtx.fillStyle = "rgba(0,0,0,0.38)";
+      arenaCtx.fillRect(x - width / 2, y, width, 5);
+      arenaCtx.fillStyle = color;
+      arenaCtx.fillRect(x - width / 2, y, width * Math.max(0, Math.min(1, pct)), 5);
+    }
+
+    function drawArenaUnit(unit, color, label, angle = 0) {
+      const radius = unit.radius || 15;
+      arenaCtx.save();
+      arenaCtx.translate(unit.x, unit.y);
+      arenaCtx.rotate(angle);
+      arenaCtx.fillStyle = "rgba(0,0,0,0.28)";
+      arenaCtx.beginPath();
+      arenaCtx.ellipse(0, radius * 0.72, radius * 1.1, radius * 0.48, 0, 0, Math.PI * 2);
+      arenaCtx.fill();
+      arenaCtx.fillStyle = color;
+      arenaCtx.beginPath();
+      arenaCtx.arc(0, 0, radius, 0, Math.PI * 2);
+      arenaCtx.fill();
+      arenaCtx.fillStyle = "rgba(255,255,255,0.92)";
+      arenaCtx.fillRect(4, -4, radius + 12, 8);
+      arenaCtx.fillStyle = "#202124";
+      arenaCtx.fillRect(radius + 11, -3, 5, 6);
+      arenaCtx.restore();
+      arenaCtx.fillStyle = "#ffffff";
+      arenaCtx.font = "700 12px Arial";
+      arenaCtx.textAlign = "center";
+      arenaCtx.fillText(label, unit.x, unit.y + 4);
+    }
+
+    function drawArena() {
+      const bg = arenaCtx.createLinearGradient(0, 0, arenaCanvas.width, arenaCanvas.height);
+      bg.addColorStop(0, "#182338");
+      bg.addColorStop(0.55, "#22304a");
+      bg.addColorStop(1, "#151b2b");
+      arenaCtx.fillStyle = bg;
+      arenaCtx.fillRect(0, 0, arenaCanvas.width, arenaCanvas.height);
+      arenaCtx.fillStyle = "rgba(255,255,255,0.045)";
+      for (let x = 0; x < arenaCanvas.width; x += 42) arenaCtx.fillRect(x, 0, 1, arenaCanvas.height);
+      for (let y = 0; y < arenaCanvas.height; y += 42) arenaCtx.fillRect(0, y, arenaCanvas.width, 1);
+      arenaObstacles.forEach((rect) => {
+        const wall = arenaCtx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+        wall.addColorStop(0, "#4b5f84");
+        wall.addColorStop(1, "#263550");
+        arenaCtx.fillStyle = "rgba(0,0,0,0.24)";
+        arenaCtx.fillRect(rect.x + 6, rect.y + 8, rect.w, rect.h);
+        arenaCtx.fillStyle = wall;
+        arenaCtx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        arenaCtx.fillStyle = "rgba(255,255,255,0.12)";
+        arenaCtx.fillRect(rect.x, rect.y, rect.w, 3);
+      });
+      arenaPickups.forEach((item) => {
+        arenaCtx.fillStyle = item.type === "heal" ? "#34a853" : "#fbbc05";
+        arenaCtx.beginPath();
+        arenaCtx.roundRect(item.x - 12, item.y - 12, 24, 24, 6);
+        arenaCtx.fill();
+        arenaCtx.fillStyle = "#ffffff";
+        arenaCtx.font = "700 15px Arial";
+        arenaCtx.textAlign = "center";
+        arenaCtx.fillText(item.type === "heal" ? "+" : "A", item.x, item.y + 5);
+      });
+      arenaParticles.forEach((part) => {
+        arenaCtx.globalAlpha = Math.max(0, part.life / part.maxLife);
+        arenaCtx.fillStyle = part.color;
+        arenaCtx.beginPath();
+        arenaCtx.arc(part.x, part.y, 3, 0, Math.PI * 2);
+        arenaCtx.fill();
+        arenaCtx.globalAlpha = 1;
+      });
+      arenaShots.forEach((shot) => {
+        arenaCtx.strokeStyle = shot.team === "player" ? "#ffe08a" : "#ff7b7b";
+        arenaCtx.lineWidth = shot.team === "player" ? 3 : 2;
+        arenaCtx.beginPath();
+        arenaCtx.moveTo(shot.x - shot.vx * 0.025, shot.y - shot.vy * 0.025);
+        arenaCtx.lineTo(shot.x, shot.y);
+        arenaCtx.stroke();
+        arenaCtx.fillStyle = shot.team === "player" ? "#fbbc05" : "#ea4335";
+        arenaCtx.beginPath();
+        arenaCtx.arc(shot.x, shot.y, shot.radius || 5, 0, Math.PI * 2);
+        arenaCtx.fill();
+      });
+      const angle = Math.atan2(arenaMouse.y - arenaPlayer.y, arenaMouse.x - arenaPlayer.x);
+      drawArenaUnit(arenaPlayer, arenaPlayer.invuln > 0 ? "#7ab3ff" : "#4285f4", "YOU", angle);
+      drawHealthBar(arenaPlayer.x, arenaPlayer.y - 29, 48, arenaPlayer.hp / arenaPlayer.maxHp, "#34a853");
+      arenaBots.forEach((bot) => {
+        const data = botTypes[bot.type] || botTypes.scout;
+        const botAngle = Math.atan2(arenaPlayer.y - bot.y, arenaPlayer.x - bot.x);
+        drawArenaUnit({ ...bot, radius: data.radius }, bot.hit > 0 ? "#ffffff" : data.color, bot.type === "brute" ? "T" : "AI", botAngle);
+        drawHealthBar(bot.x, bot.y - data.radius - 13, 38, bot.hp / bot.maxHp, "#ea4335");
+      });
+      if (!arenaRunning && arenaPlayer.hp > 0) {
+        arenaCtx.fillStyle = "rgba(0,0,0,0.42)";
+        arenaCtx.fillRect(0, 0, arenaCanvas.width, arenaCanvas.height);
+        arenaCtx.fillStyle = "#ffffff";
+        arenaCtx.font = "800 34px Arial";
+        arenaCtx.textAlign = "center";
+        arenaCtx.fillText("NEON ARENA", arenaCanvas.width / 2, 214);
+        arenaCtx.font = "15px Arial";
+        arenaCtx.fillText("Clique sur Démarrer, vise avec la souris, survis aux vagues.", arenaCanvas.width / 2, 244);
+      }
+    }
+
+    function arenaLineBlocked(x1, y1, x2, y2) {
+      for (const rect of arenaObstacles) {
+        for (let i = 0; i <= 18; i += 1) {
+          const t = i / 18;
+          const x = x1 + (x2 - x1) * t;
+          const y = y1 + (y2 - y1) * t;
+          if (x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h) return true;
+        }
+      }
+      return false;
+    }
+
+    function updateArena(time) {
+      const dt = Math.min((time - arenaLast) / 1000, 0.04);
+      arenaLast = time;
+      const speed = arenaPlayer.dash > 0 ? 430 : 225;
+      let mx = 0;
+      let my = 0;
+      if (arenaKeys.w || arenaKeys.z || arenaKeys.ArrowUp) my -= 1;
+      if (arenaKeys.s || arenaKeys.ArrowDown) my += 1;
+      if (arenaKeys.a || arenaKeys.q || arenaKeys.ArrowLeft) mx -= 1;
+      if (arenaKeys.d || arenaKeys.ArrowRight) mx += 1;
+      const mag = Math.hypot(mx, my) || 1;
+      arenaPlayer.x += (mx / mag) * speed * dt;
+      arenaPlayer.y += (my / mag) * speed * dt;
+      keepArenaUnit(arenaPlayer);
+      arenaPlayer.cooldown = Math.max(0, arenaPlayer.cooldown - dt);
+      arenaPlayer.reload = Math.max(0, arenaPlayer.reload - dt);
+      arenaPlayer.dash = Math.max(0, arenaPlayer.dash - dt);
+      arenaPlayer.invuln = Math.max(0, arenaPlayer.invuln - dt);
+      if (arenaPlayer.reload <= 0 && arenaPlayer.ammo <= 0) arenaPlayer.ammo = arenaPlayer.maxAmmo;
+      arenaAmmo.textContent = arenaPlayer.reload > 0 ? "..." : `${arenaPlayer.ammo}`;
+
+      arenaBots.forEach((bot) => {
+        const data = botTypes[bot.type] || botTypes.scout;
+        const dx = arenaPlayer.x - bot.x;
+        const dy = arenaPlayer.y - bot.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ideal = bot.type === "ranger" ? 260 : bot.type === "brute" ? 38 : 145;
+        const chase = dist > ideal ? data.speed : -data.speed * 0.42;
+        const strafe = bot.type === "brute" ? 0 : bot.strafe * data.speed * 0.38;
+        bot.x += (dx / dist) * chase * dt + (-dy / dist) * strafe * dt;
+        bot.y += (dy / dist) * chase * dt + (dx / dist) * strafe * dt;
+        const temp = { x: bot.x, y: bot.y, radius: data.radius };
+        keepArenaUnit(temp);
+        bot.x = temp.x;
+        bot.y = temp.y;
+        bot.cooldown = Math.max(0, bot.cooldown - dt);
+        bot.hit = Math.max(0, bot.hit - dt);
+        if (dist < data.range && bot.cooldown <= 0 && !arenaLineBlocked(bot.x, bot.y, arenaPlayer.x, arenaPlayer.y)) {
+          if (bot.type === "brute" && dist < 54) {
+            if (arenaPlayer.invuln <= 0) {
+              arenaPlayer.hp -= data.damage;
+              arenaPlayer.invuln = 0.28;
+              burst(arenaPlayer.x, arenaPlayer.y, "#ff7b7b", 9);
+            }
+          } else {
+            fireArenaShot(bot, arenaPlayer.x, arenaPlayer.y, "bot", data.damage, bot.type === "ranger" ? 420 : 360);
+          }
+          bot.cooldown = data.cooldown + Math.random() * 0.35;
+        }
+      });
+
+      arenaShots.forEach((shot) => {
+        shot.x += shot.vx * dt;
+        shot.y += shot.vy * dt;
+        shot.life -= dt;
+      });
+      arenaParticles.forEach((part) => {
+        part.x += part.vx * dt;
+        part.y += part.vy * dt;
+        part.vx *= 0.9;
+        part.vy *= 0.9;
+        part.life -= dt;
+      });
+      arenaParticles = arenaParticles.filter((part) => part.life > 0);
+      arenaPickups = arenaPickups.filter((item) => {
+        if (Math.hypot(arenaPlayer.x - item.x, arenaPlayer.y - item.y) > 28) return true;
+        if (item.type === "heal") arenaPlayer.hp = Math.min(arenaPlayer.maxHp, arenaPlayer.hp + 24);
+        if (item.type === "ammo") arenaPlayer.ammo = arenaPlayer.maxAmmo;
+        burst(item.x, item.y, item.type === "heal" ? "#34a853" : "#fbbc05", 14);
+        return false;
+      });
+
+      arenaShots = arenaShots.filter((shot) => {
+        const blocked = arenaObstacles.some((rect) => shot.x > rect.x && shot.x < rect.x + rect.w && shot.y > rect.y && shot.y < rect.y + rect.h);
+        if (blocked) {
+          burst(shot.x, shot.y, "rgba(255,255,255,0.75)", 5);
+          return false;
+        }
+        if (shot.life <= 0 || shot.x < 0 || shot.y < 0 || shot.x > arenaCanvas.width || shot.y > arenaCanvas.height) return false;
+        if (shot.team === "player") {
+          const bot = arenaBots.find((item) => Math.hypot(item.x - shot.x, item.y - shot.y) < (botTypes[item.type] || botTypes.scout).radius + shot.radius);
+          if (bot) {
+            bot.hp -= shot.damage;
+            bot.hit = 0.08;
+            burst(shot.x, shot.y, (botTypes[bot.type] || botTypes.scout).color, 8);
+            if (bot.hp <= 0) {
+              arenaBots = arenaBots.filter((item) => item !== bot);
+              arenaKills += 1;
+              arenaKos.textContent = `${arenaKills}`;
+              addPoints(bot.type === "brute" ? 18 : 10);
+              if (Math.random() < 0.28) arenaPickups.push({ x: bot.x, y: bot.y, type: Math.random() > 0.45 ? "ammo" : "heal" });
+            }
+            return false;
+          }
+        } else if (Math.hypot(arenaPlayer.x - shot.x, arenaPlayer.y - shot.y) < arenaPlayer.radius + shot.radius && arenaPlayer.invuln <= 0) {
+          arenaPlayer.hp -= shot.damage;
+          arenaPlayer.invuln = 0.18;
+          burst(shot.x, shot.y, "#ff7b7b", 8);
+          return false;
+        }
+        return true;
+      });
+      arenaHp.textContent = `${Math.max(0, Math.round(arenaPlayer.hp))}`;
+
+      if (arenaPlayer.hp <= 0) {
+        arenaRunning = false;
+        arenaStatus.textContent = "Mission échouée";
+      } else if (arenaBots.length === 0) {
+        arenaWave += 1;
+        arenaStatus.textContent = `Vague ${arenaWave}`;
+        addPoints(25);
+        spawnArenaWave();
+      }
+
+      drawArena();
+      if (arenaRunning) arenaFrame = requestAnimationFrame(updateArena);
+    }
+
+    function startArenaGame() {
+      if (arenaRunning) return;
+      arenaRunning = true;
+      arenaStatus.textContent = "Combat";
+      arenaLast = performance.now();
+      arenaFrame = requestAnimationFrame(updateArena);
+    }
+
+    arenaCanvas.addEventListener("click", (event) => {
+      const rect = arenaCanvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * arenaCanvas.width;
+      const y = ((event.clientY - rect.top) / rect.height) * arenaCanvas.height;
+      arenaMouse.x = x;
+      arenaMouse.y = y;
+      if (!arenaRunning || arenaPlayer.cooldown > 0 || arenaPlayer.reload > 0) return;
+      if (arenaPlayer.ammo <= 0) {
+        arenaPlayer.reload = 0.85;
+        return;
+      }
+      fireArenaShot(arenaPlayer, x, y, "player", 24, 660);
+      arenaPlayer.ammo -= 1;
+      arenaPlayer.cooldown = 0.16;
+      arenaAmmo.textContent = `${arenaPlayer.ammo}`;
+      burst(arenaPlayer.x, arenaPlayer.y, "#fbbc05", 4);
+    });
+
+    arenaCanvas.addEventListener("mousemove", (event) => {
+      const rect = arenaCanvas.getBoundingClientRect();
+      arenaMouse.x = ((event.clientX - rect.left) / rect.width) * arenaCanvas.width;
+      arenaMouse.y = ((event.clientY - rect.top) / rect.height) * arenaCanvas.height;
+      if (arenaPlayer) arenaPlayer.angle = Math.atan2(arenaMouse.y - arenaPlayer.y, arenaMouse.x - arenaPlayer.x);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      arenaKeys[event.key.toLowerCase()] = true;
+      arenaKeys[event.key] = true;
+      if (event.key.toLowerCase() === "r" && arenaPlayer && arenaPlayer.reload <= 0 && arenaPlayer.ammo < arenaPlayer.maxAmmo) arenaPlayer.reload = 0.9;
+      if (event.code === "Space" && arenaPlayer && arenaPlayer.dash <= 0) {
+        arenaPlayer.dash = 0.14;
+        arenaPlayer.invuln = 0.12;
+      }
+    });
+    document.addEventListener("keyup", (event) => {
+      arenaKeys[event.key.toLowerCase()] = false;
+      arenaKeys[event.key] = false;
+    });
+    startArena.addEventListener("click", startArenaGame);
+    resetArena.addEventListener("click", resetArenaGame);
+    resetArenaGame();
+
+    const laneCanvas = document.querySelector("#laneCanvas");
+    const laneCtx = laneCanvas.getContext("2d");
+    const laneStatus = document.querySelector("#laneStatus");
+    const laneEnergy = document.querySelector("#laneEnergy");
+    const enemyTower = document.querySelector("#enemyTower");
+    const startLane = document.querySelector("#startLane");
+    const resetLane = document.querySelector("#resetLane");
+    const cardButtons = document.querySelectorAll("[data-card]");
+    const cardTypes = {
+      guard: { cost: 2, hp: 34, dmg: 7, speed: 36, range: 24, color: "#4285f4" },
+      ranger: { cost: 3, hp: 24, dmg: 6, speed: 30, range: 95, color: "#34a853" },
+      tank: { cost: 5, hp: 72, dmg: 12, speed: 20, range: 28, color: "#fbbc05" }
+    };
+    let laneUnits = [];
+    let laneRunning = false;
+    let laneFrame = null;
+    let laneLast = 0;
+    let playerEnergy = 5;
+    let playerTowerHp = 100;
+    let enemyTowerHp = 100;
+    let selectedCard = "guard";
+    let aiCooldown = 1.5;
+
+    function resetLaneGame() {
+      cancelAnimationFrame(laneFrame);
+      laneUnits = [];
+      laneRunning = false;
+      playerEnergy = 5;
+      playerTowerHp = 100;
+      enemyTowerHp = 100;
+      selectedCard = "guard";
+      aiCooldown = 1.5;
+      laneLast = performance.now();
+      laneStatus.textContent = "Duel prêt";
+      laneEnergy.textContent = "5";
+      enemyTower.textContent = "100";
+      drawLane();
+    }
+
+    function spawnLaneUnit(team, type, lane) {
+      const card = cardTypes[type];
+      laneUnits.push({
+        team,
+        type,
+        lane,
+        x: team === "player" ? 86 : laneCanvas.width - 86,
+        y: 92 + lane * 96,
+        hp: card.hp,
+        attack: 0
+      });
+    }
+
+    function drawLane() {
+      laneCtx.fillStyle = "#e8f0fe";
+      laneCtx.fillRect(0, 0, laneCanvas.width, laneCanvas.height);
+      for (let lane = 0; lane < 3; lane += 1) {
+        laneCtx.fillStyle = lane % 2 ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.45)";
+        laneCtx.fillRect(0, 46 + lane * 96, laneCanvas.width, 82);
+      }
+      laneCtx.fillStyle = "#4285f4";
+      laneCtx.fillRect(18, 122, 44, 136);
+      laneCtx.fillStyle = "#ea4335";
+      laneCtx.fillRect(laneCanvas.width - 62, 122, 44, 136);
+      laneCtx.fillStyle = "#202124";
+      laneCtx.font = "700 15px Arial";
+      laneCtx.textAlign = "center";
+      laneCtx.fillText(playerTowerHp, 40, 116);
+      laneCtx.fillText(enemyTowerHp, laneCanvas.width - 40, 116);
+      laneUnits.forEach((unit) => {
+        const card = cardTypes[unit.type];
+        laneCtx.fillStyle = card.color;
+        laneCtx.beginPath();
+        laneCtx.arc(unit.x, unit.y, unit.type === "tank" ? 18 : 14, 0, Math.PI * 2);
+        laneCtx.fill();
+        laneCtx.fillStyle = unit.team === "player" ? "#1a0dab" : "#b3261e";
+        laneCtx.fillRect(unit.x - 18, unit.y - 28, 36 * Math.max(0, unit.hp / card.hp), 4);
+      });
+    }
+
+    function updateLane(time) {
+      const dt = Math.min((time - laneLast) / 1000, 0.04);
+      laneLast = time;
+      playerEnergy = Math.min(10, playerEnergy + dt * 0.65);
+      laneEnergy.textContent = `${Math.floor(playerEnergy)}`;
+      aiCooldown -= dt;
+      if (aiCooldown <= 0) {
+        const type = enemyTowerHp < 45 ? "tank" : ["guard", "ranger", "guard", "tank"][Math.floor(Math.random() * 4)];
+        spawnLaneUnit("enemy", type, Math.floor(Math.random() * 3));
+        aiCooldown = 1.6 + Math.random() * 1.5;
+      }
+
+      laneUnits.forEach((unit) => {
+        const card = cardTypes[unit.type];
+        unit.attack = Math.max(0, unit.attack - dt);
+        const enemies = laneUnits.filter((other) => other.team !== unit.team && other.lane === unit.lane);
+        const nearest = enemies.sort((a, b) => Math.abs(a.x - unit.x) - Math.abs(b.x - unit.x))[0];
+        const enemyTowerX = unit.team === "player" ? laneCanvas.width - 40 : 40;
+        const targetDist = nearest ? Math.abs(nearest.x - unit.x) : Math.abs(enemyTowerX - unit.x);
+
+        if (targetDist <= card.range) {
+          if (unit.attack <= 0) {
+            if (nearest) nearest.hp -= card.dmg;
+            else if (unit.team === "player") enemyTowerHp -= card.dmg;
+            else playerTowerHp -= card.dmg;
+            unit.attack = unit.type === "ranger" ? 0.75 : 0.95;
+          }
+        } else {
+          unit.x += (unit.team === "player" ? 1 : -1) * card.speed * dt;
+        }
+      });
+
+      laneUnits = laneUnits.filter((unit) => unit.hp > 0 && unit.x > 20 && unit.x < laneCanvas.width - 20);
+      enemyTowerHp = Math.max(0, Math.round(enemyTowerHp));
+      playerTowerHp = Math.max(0, Math.round(playerTowerHp));
+      enemyTower.textContent = `${enemyTowerHp}`;
+
+      if (enemyTowerHp <= 0) {
+        laneRunning = false;
+        laneStatus.textContent = "Victoire";
+        addPoints(60);
+      } else if (playerTowerHp <= 0) {
+        laneRunning = false;
+        laneStatus.textContent = "Défaite";
+      }
+
+      drawLane();
+      if (laneRunning) laneFrame = requestAnimationFrame(updateLane);
+    }
+
+    function startLaneGame() {
+      if (laneRunning) return;
+      laneRunning = true;
+      laneStatus.textContent = "Duel en cours";
+      laneLast = performance.now();
+      laneFrame = requestAnimationFrame(updateLane);
+    }
+
+    cardButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCard = button.dataset.card;
+        cardButtons.forEach((item) => item.style.borderColor = "#d8dce4");
+        button.style.borderColor = "#4285f4";
+      });
+    });
+
+    laneCanvas.addEventListener("click", (event) => {
+      if (!laneRunning) return;
+      const cost = cardTypes[selectedCard].cost;
+      if (playerEnergy < cost) {
+        laneStatus.textContent = "Pas assez d'énergie";
+        return;
+      }
+      const rect = laneCanvas.getBoundingClientRect();
+      const y = ((event.clientY - rect.top) / rect.height) * laneCanvas.height;
+      const lane = Math.max(0, Math.min(2, Math.floor((y - 46) / 96)));
+      playerEnergy -= cost;
+      spawnLaneUnit("player", selectedCard, lane);
+      laneStatus.textContent = "Unité envoyée";
+    });
+
+    startLane.addEventListener("click", startLaneGame);
+    resetLane.addEventListener("click", resetLaneGame);
+    resetLaneGame();
+  </script>
+</body>
+</html>
